@@ -839,7 +839,7 @@ _CONFIGS = [
         log_interval=1,
         save_interval=2,
         keep_period=None,
-        wandb_enabled=False,
+        wandb_enabled=True,
     ),
     #
     # Fine-tuning Aloha configs.

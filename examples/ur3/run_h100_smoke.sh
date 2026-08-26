@@ -25,7 +25,7 @@ export OPENPI_DATA_HOME="/mnt/data/quanth/cache/openpi"
 export UV_CACHE_DIR="/mnt/data/quanth/cache/uv"
 export XDG_CACHE_HOME="/mnt/data/quanth/cache"
 export JAX_COMPILATION_CACHE_DIR="/mnt/data/quanth/cache/jax"
-export WANDB_MODE=disabled
+export WANDB_ENTITY="${WANDB_ENTITY:-quanth238-vinuniversity}"
 export XLA_PYTHON_CLIENT_MEM_FRACTION=0.9
 
 mkdir -p "$LEROBOT_HOME/quanth238" "$RUN_ROOT" "$LOG_DIR" \

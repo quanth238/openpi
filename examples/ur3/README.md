@@ -22,7 +22,8 @@ The tested VinUni layout is:
 ```
 
 Clone and data transfer are lightweight login-node operations. Conversion, validation, normalization, and training
-must run on a compute node. From the login node:
+must run on a compute node. The smoke config logs to the W&B `openpi` project under the
+`quanth238-vinuniversity` entity; authenticate once with `wandb login` before launching. From the login node:
 
 ```bash
 srun --partition=main --account=normal --qos=normal \
