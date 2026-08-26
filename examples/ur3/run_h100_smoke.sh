@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z "${SLURM_JOB_ID:-}" ]]; then
+  echo "This script must run inside an srun or sbatch compute allocation." >&2
+  exit 2
+fi
+if [[ "$(hostname)" == login-* ]]; then
+  echo "Refusing to run on a login node." >&2
+  exit 2
+fi
+
+REPO_DIR="${OPENPI_REPO_DIR:-/mnt/data/quanth/projects/openpi-ur3}"
+SOURCE_DATA="${UR3_V3_DATASET:-/mnt/data/quanth/datasets/lerobot_v3/ur3_vanilla_demo}"
+LEROBOT_HOME="${HF_LEROBOT_HOME:-/mnt/data/quanth/datasets/lerobot_v21}"
+OUTPUT_DATA="$LEROBOT_HOME/quanth238/ur3_vanilla_demo_v21"
+RUN_ROOT="${OPENPI_UR3_RUN_ROOT:-/mnt/data/quanth/experiments/openpi/ur3_smoke}"
+RUN_NAME="${OPENPI_UR3_RUN_NAME:-smoke_$(date -u +%Y%m%dT%H%M%SZ)}"
+LOG_DIR="/mnt/data/quanth/slurm_logs/openpi_ur3"
+
+export HF_LEROBOT_HOME="$LEROBOT_HOME"
+export HF_HOME="/mnt/data/quanth/cache/huggingface"
+export OPENPI_DATA_HOME="/mnt/data/quanth/cache/openpi"
+export UV_CACHE_DIR="/mnt/data/quanth/cache/uv"
+export XDG_CACHE_HOME="/mnt/data/quanth/cache"
+export JAX_COMPILATION_CACHE_DIR="/mnt/data/quanth/cache/jax"
+export WANDB_MODE=disabled
+export XLA_PYTHON_CLIENT_MEM_FRACTION=0.9
+
+mkdir -p "$LEROBOT_HOME/quanth238" "$RUN_ROOT" "$LOG_DIR" \
+  "$HF_HOME" "$OPENPI_DATA_HOME" "$UV_CACHE_DIR" "$JAX_COMPILATION_CACHE_DIR"
+exec > >(tee -a "$LOG_DIR/${RUN_NAME}.log") 2>&1
+
+echo "job_id=$SLURM_JOB_ID host=$(hostname) repo=$REPO_DIR run=$RUN_NAME"
+test -d "$REPO_DIR/.git"
+test -f "$SOURCE_DATA/meta/info.json"
+command -v uv >/dev/null
+
+uv sync --project "$REPO_DIR" --frozen
+
+if [[ ! -f "$OUTPUT_DATA/meta/info.json" ]]; then
+  uv run --project "$REPO_DIR" python "$REPO_DIR/examples/ur3/convert_ur3_lerobot_v3_to_v21.py" \
+    --source-root "$SOURCE_DATA" \
+    --output-root "$OUTPUT_DATA"
+else
+  echo "Using existing converted dataset: $OUTPUT_DATA"
+fi
+
+cd "$RUN_ROOT"
+uv run --project "$REPO_DIR" python "$REPO_DIR/examples/ur3/validate_ur3_pipeline.py"
+uv run --project "$REPO_DIR" python "$REPO_DIR/scripts/compute_norm_stats.py" \
+  --config-name pi05_ur3_lora_smoke
+uv run --project "$REPO_DIR" python "$REPO_DIR/scripts/train.py" \
+  pi05_ur3_lora_smoke --exp-name="$RUN_NAME"
+
+echo "UR3_PI05_SMOKE_SUCCESS run=$RUN_NAME checkpoint=$RUN_ROOT/checkpoints/pi05_ur3_lora_smoke/$RUN_NAME"
