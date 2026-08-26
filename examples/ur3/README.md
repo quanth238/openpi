@@ -27,7 +27,7 @@ must run on a compute node. The smoke config logs to the W&B `openpi` project un
 
 ```bash
 srun --partition=main --account=normal --qos=normal \
-  --gres=gpu:1 --cpus-per-task=8 --mem=128G \
+  --ntasks=1 --gres=gpu:1 --cpus-per-task=8 --mem=128G \
   bash /mnt/data/quanth/projects/openpi-ur3/examples/ur3/run_h100_smoke.sh
 ```
 

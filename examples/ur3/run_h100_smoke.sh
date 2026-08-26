@@ -9,6 +9,10 @@ if [[ "$(hostname)" == login-* ]]; then
   echo "Refusing to run on a login node." >&2
   exit 2
 fi
+if [[ "${SLURM_NTASKS:-1}" != "1" ]]; then
+  echo "This smoke test requires exactly one Slurm task; launch srun with --ntasks=1." >&2
+  exit 2
+fi
 
 REPO_DIR="${OPENPI_REPO_DIR:-/mnt/data/quanth/projects/openpi-ur3}"
 SOURCE_DATA="${UR3_V3_DATASET:-/mnt/data/quanth/datasets/lerobot_v3/ur3_vanilla_demo}"
