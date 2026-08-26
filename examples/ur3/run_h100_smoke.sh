@@ -34,7 +34,16 @@ exec > >(tee -a "$LOG_DIR/${RUN_NAME}.log") 2>&1
 echo "job_id=$SLURM_JOB_ID host=$(hostname) repo=$REPO_DIR run=$RUN_NAME"
 test -d "$REPO_DIR/.git"
 test -f "$SOURCE_DATA/meta/info.json"
-command -v uv >/dev/null
+
+UV_TOOL_ENV="/mnt/data/quanth/cache/tools/uv"
+if ! command -v uv >/dev/null; then
+  if [[ ! -x "$UV_TOOL_ENV/bin/uv" ]]; then
+    python3 -m venv "$UV_TOOL_ENV"
+    "$UV_TOOL_ENV/bin/python" -m pip install "uv==0.8.15"
+  fi
+  export PATH="$UV_TOOL_ENV/bin:$PATH"
+fi
+uv --version
 
 uv sync --project "$REPO_DIR" --frozen
 
