@@ -36,10 +36,10 @@ normalization, checkpoint loading, compilation, gradients, and checkpoint writin
 enough to produce a useful robot policy; a real experiment needs substantially more diverse, accepted episodes and
 a separately chosen training schedule.
 
-For a bounded full-parameter systems validation, set `OPENPI_UR3_CONFIG=pi05_ur3_full_validation` and use a separate
-run root. A full 80 GB H100 can run it directly; two 40 GB H100 MIG devices can use
-`OPENPI_UR3_FSDP_DEVICES=2`. This 250-step run still uses the three old demonstrations and must not be treated as a
-deployable policy. See
+For a bounded full-parameter systems validation on a full 80 GB H100, set
+`OPENPI_UR3_CONFIG=pi05_ur3_full_validation` and use a separate run root. This cluster's current NCCL/CUDA stack
+cannot shard one JAX process across its H100 MIG instances. This 250-step run still uses the three old demonstrations
+and must not be treated as a deployable policy. See
 [REAL_WORLD_FINETUNING_PLAN.md](REAL_WORLD_FINETUNING_PLAN.md) for the future 100-demonstration experiment.
 
 ## Known limitations
@@ -49,3 +49,5 @@ deployable policy. See
 - The Cartesian pose is retained for diagnostics but unused by this first training adapter.
 - This test does not claim robot inference safety or task success. Hardware inference still needs its own action-rate,
   joint-limit, gripper, and stop-path validation.
+- Full-parameter training requires a non-MIG 80 GB GPU on this cluster. Its NCCL 2.19 stack rejects multiple MIG
+  instances, while NVIDIA documents multi-MIG communicators only from NCCL 2.31 with CUDA 13.

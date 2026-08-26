@@ -167,6 +167,11 @@ Use receding-horizon control: π0.5 may predict ten actions, but initially execu
 a new observation. Clamp joint targets, velocity, acceleration, workspace, and gripper commands in the robot runtime.
 The model must never bypass the existing RTDE loss, protective-stop, heartbeat, or operator stop paths.
 
+On the current VinUni software stack, use one non-MIG 80 GB H100 for full fine-tuning. A two-MIG FSDP validation
+failed before training because NCCL 2.19 identified two MIG ranks as a duplicate physical GPU. NVIDIA documents
+[multi-MIG communicator support](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/communicators.html#using-mig-instances)
+only from NCCL 2.31 with CUDA driver 13 or newer, so this should not be bypassed with undocumented environment flags.
+
 ## Paper and reproducibility record
 
 For every reported model, preserve the dataset manifest, code commit, base checkpoint, exact config, W&B run, Slurm
