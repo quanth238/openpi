@@ -36,9 +36,10 @@ normalization, checkpoint loading, compilation, gradients, and checkpoint writin
 enough to produce a useful robot policy; a real experiment needs substantially more diverse, accepted episodes and
 a separately chosen training schedule.
 
-For a bounded full-parameter systems validation on a full 80 GB H100, set
-`OPENPI_UR3_CONFIG=pi05_ur3_full_validation` and use a separate run root. This 250-step run still uses the three old
-demonstrations and must not be treated as a deployable policy. See
+For a bounded full-parameter systems validation, set `OPENPI_UR3_CONFIG=pi05_ur3_full_validation` and use a separate
+run root. A full 80 GB H100 can run it directly; two 40 GB H100 MIG devices can use
+`OPENPI_UR3_FSDP_DEVICES=2`. This 250-step run still uses the three old demonstrations and must not be treated as a
+deployable policy. See
 [REAL_WORLD_FINETUNING_PLAN.md](REAL_WORLD_FINETUNING_PLAN.md) for the future 100-demonstration experiment.
 
 ## Known limitations

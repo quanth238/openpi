@@ -71,7 +71,10 @@ uv run --project "$REPO_DIR" python "$REPO_DIR/examples/ur3/validate_ur3_pipelin
   --config-name "$CONFIG_NAME"
 uv run --project "$REPO_DIR" python "$REPO_DIR/scripts/compute_norm_stats.py" \
   --config-name "$CONFIG_NAME"
-uv run --project "$REPO_DIR" python "$REPO_DIR/scripts/train.py" \
-  "$CONFIG_NAME" --exp-name="$RUN_NAME"
+TRAIN_ARGS=("$CONFIG_NAME" --exp-name="$RUN_NAME")
+if [[ -n "${OPENPI_UR3_FSDP_DEVICES:-}" ]]; then
+  TRAIN_ARGS+=(--fsdp-devices="$OPENPI_UR3_FSDP_DEVICES")
+fi
+uv run --project "$REPO_DIR" python "$REPO_DIR/scripts/train.py" "${TRAIN_ARGS[@]}"
 
 echo "UR3_PI05_TRAIN_SUCCESS config=$CONFIG_NAME run=$RUN_NAME checkpoint=$RUN_ROOT/checkpoints/$CONFIG_NAME/$RUN_NAME"
