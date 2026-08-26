@@ -102,6 +102,11 @@ def convert(source_root: Path, output_root: Path, repo_id: str) -> dict:
         )
         frame_iter = iter(_frames(video_path))
         for row in rows:
+            expected_timestamp = int(row["frame_index"]) / info["fps"]
+            if not np.isclose(float(row["timestamp"]), expected_timestamp, atol=1e-4):
+                raise ValueError(
+                    f"Episode {episode_index} frame {row['frame_index']} has a non-nominal timestamp"
+                )
             try:
                 image = next(frame_iter)
             except StopIteration as exc:
@@ -112,7 +117,6 @@ def convert(source_root: Path, output_root: Path, repo_id: str) -> dict:
                     "observation.state": np.asarray(row["observation.state"], dtype=np.float32),
                     "observation.ee_pose": np.asarray(row["observation.ee_pose"], dtype=np.float32),
                     "action": np.asarray(row["action"], dtype=np.float32),
-                    "timestamp": float(row["timestamp"]),
                     "task": episode["tasks"][0],
                 }
             )
@@ -134,7 +138,7 @@ def convert(source_root: Path, output_root: Path, repo_id: str) -> dict:
     if tuple(sample["observation.state"].shape) != (7,) or tuple(sample["action"].shape) != (7,):
         raise ValueError("Converted state/action shape is not seven-dimensional")
 
-    return {
+    summary = {
         "source_version": info["codebase_version"],
         "output_version": metadata.info["codebase_version"],
         "episodes": metadata.total_episodes,
@@ -143,6 +147,8 @@ def convert(source_root: Path, output_root: Path, repo_id: str) -> dict:
         "repo_id": repo_id,
         "output_root": str(output_root),
     }
+    (output_root / ".openpi_conversion.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return summary
 
 
 def main() -> None:

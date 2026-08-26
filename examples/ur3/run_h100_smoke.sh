@@ -14,6 +14,7 @@ REPO_DIR="${OPENPI_REPO_DIR:-/mnt/data/quanth/projects/openpi-ur3}"
 SOURCE_DATA="${UR3_V3_DATASET:-/mnt/data/quanth/datasets/lerobot_v3/ur3_vanilla_demo}"
 LEROBOT_HOME="${HF_LEROBOT_HOME:-/mnt/data/quanth/datasets/lerobot_v21}"
 OUTPUT_DATA="$LEROBOT_HOME/quanth238/ur3_vanilla_demo_v21"
+CONVERSION_MARKER="$OUTPUT_DATA/.openpi_conversion.json"
 RUN_ROOT="${OPENPI_UR3_RUN_ROOT:-/mnt/data/quanth/experiments/openpi/ur3_smoke}"
 RUN_NAME="${OPENPI_UR3_RUN_NAME:-smoke_$(date -u +%Y%m%dT%H%M%SZ)}"
 LOG_DIR="/mnt/data/quanth/slurm_logs/openpi_ur3"
@@ -47,7 +48,12 @@ uv --version
 
 uv sync --project "$REPO_DIR" --frozen
 
-if [[ ! -f "$OUTPUT_DATA/meta/info.json" ]]; then
+if [[ ! -f "$CONVERSION_MARKER" ]]; then
+  if [[ -e "$OUTPUT_DATA" ]]; then
+    echo "Conversion output exists without a success marker: $OUTPUT_DATA" >&2
+    echo "Preserve or remove that partial output before retrying." >&2
+    exit 3
+  fi
   uv run --project "$REPO_DIR" python "$REPO_DIR/examples/ur3/convert_ur3_lerobot_v3_to_v21.py" \
     --source-root "$SOURCE_DATA" \
     --output-root "$OUTPUT_DATA"
