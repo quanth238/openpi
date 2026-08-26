@@ -841,6 +841,37 @@ _CONFIGS = [
         keep_period=None,
         wandb_enabled=True,
     ),
+    TrainConfig(
+        # This intentionally uses the current three-episode dataset only to
+        # validate full-parameter training on an 80 GB GPU. It is not a policy
+        # quality experiment; use a new config and curated data for deployment.
+        name="pi05_ur3_full_validation",
+        model=pi0_config.Pi0Config(
+            pi05=True,
+            action_horizon=10,
+            discrete_state_input=False,
+        ),
+        data=LeRobotUR3DataConfig(
+            repo_id="quanth238/ur3_vanilla_demo_v21",
+            base_config=DataConfig(prompt_from_task=True),
+        ),
+        weight_loader=weight_loaders.CheckpointWeightLoader("gs://openpi-assets/checkpoints/pi05_base/params"),
+        lr_schedule=_optimizer.CosineDecaySchedule(
+            warmup_steps=25,
+            peak_lr=1e-5,
+            decay_steps=250,
+            decay_lr=1e-6,
+        ),
+        optimizer=_optimizer.AdamW(clip_gradient_norm=1.0),
+        ema_decay=0.999,
+        batch_size=4,
+        num_workers=2,
+        num_train_steps=250,
+        log_interval=5,
+        save_interval=50,
+        keep_period=100,
+        wandb_enabled=True,
+    ),
     #
     # Fine-tuning Aloha configs.
     #

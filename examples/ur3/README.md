@@ -36,6 +36,11 @@ normalization, checkpoint loading, compilation, gradients, and checkpoint writin
 enough to produce a useful robot policy; a real experiment needs substantially more diverse, accepted episodes and
 a separately chosen training schedule.
 
+For a bounded full-parameter systems validation on a full 80 GB H100, set
+`OPENPI_UR3_CONFIG=pi05_ur3_full_validation` and use a separate run root. This 250-step run still uses the three old
+demonstrations and must not be treated as a deployable policy. See
+[REAL_WORLD_FINETUNING_PLAN.md](REAL_WORLD_FINETUNING_PLAN.md) for the future 100-demonstration experiment.
+
 ## Known limitations
 
 - OpenPI currently consumes the converted LeRobot v2.1 copy, not the recorder's v3.0 directory directly.

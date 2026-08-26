@@ -20,7 +20,8 @@ LEROBOT_HOME="${HF_LEROBOT_HOME:-/mnt/data/quanth/datasets/lerobot_v21}"
 OUTPUT_DATA="$LEROBOT_HOME/quanth238/ur3_vanilla_demo_v21"
 CONVERSION_MARKER="$OUTPUT_DATA/.openpi_conversion.json"
 RUN_ROOT="${OPENPI_UR3_RUN_ROOT:-/mnt/data/quanth/experiments/openpi/ur3_smoke}"
-RUN_NAME="${OPENPI_UR3_RUN_NAME:-smoke_$(date -u +%Y%m%dT%H%M%SZ)}"
+CONFIG_NAME="${OPENPI_UR3_CONFIG:-pi05_ur3_lora_smoke}"
+RUN_NAME="${OPENPI_UR3_RUN_NAME:-${CONFIG_NAME}_$(date -u +%Y%m%dT%H%M%SZ)}"
 LOG_DIR="/mnt/data/quanth/slurm_logs/openpi_ur3"
 
 export HF_LEROBOT_HOME="$LEROBOT_HOME"
@@ -66,10 +67,11 @@ else
 fi
 
 cd "$RUN_ROOT"
-uv run --project "$REPO_DIR" python "$REPO_DIR/examples/ur3/validate_ur3_pipeline.py"
+uv run --project "$REPO_DIR" python "$REPO_DIR/examples/ur3/validate_ur3_pipeline.py" \
+  --config-name "$CONFIG_NAME"
 uv run --project "$REPO_DIR" python "$REPO_DIR/scripts/compute_norm_stats.py" \
-  --config-name pi05_ur3_lora_smoke
+  --config-name "$CONFIG_NAME"
 uv run --project "$REPO_DIR" python "$REPO_DIR/scripts/train.py" \
-  pi05_ur3_lora_smoke --exp-name="$RUN_NAME"
+  "$CONFIG_NAME" --exp-name="$RUN_NAME"
 
-echo "UR3_PI05_SMOKE_SUCCESS run=$RUN_NAME checkpoint=$RUN_ROOT/checkpoints/pi05_ur3_lora_smoke/$RUN_NAME"
+echo "UR3_PI05_TRAIN_SUCCESS config=$CONFIG_NAME run=$RUN_NAME checkpoint=$RUN_ROOT/checkpoints/$CONFIG_NAME/$RUN_NAME"
