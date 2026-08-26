@@ -6,6 +6,21 @@ Tested branch: `codex/ur3-pi05-smoke`
 Successful Slurm job: `46838` on `worker-mig-3g40gb-0`  
 Allocation: one H100 3g.40gb MIG device, 8 CPUs, 128 GB RAM
 
+## W&B verification
+
+The smoke test was repeated with online W&B logging in Slurm job `46862` on `worker-mig-3g40gb-0`. Run
+`wandb_smoke_20260826T173933Z` finished both optimizer steps, synced the loss, gradient norm, parameter norm, and
+camera-view panels, and finalized checkpoint step `1`.
+
+- Entity/project: `quanth238-vinuniversity/openpi`
+- W&B run: <https://wandb.ai/quanth238-vinuniversity/openpi/runs/c8029ll6>
+- Checkpoint: `/mnt/data/quanth/experiments/openpi/ur3_smoke/checkpoints/pi05_ur3_lora_smoke/wandb_smoke_20260826T173933Z`
+- Log: `/mnt/data/quanth/slurm_logs/openpi_ur3/wandb_smoke_20260826T173933Z.log`
+- Metrics: step 0 loss `0.1604`, gradient norm `0.8176`; step 1 loss `0.1104`, gradient norm `0.4905`.
+
+The H100 credential is stored only in the account's `~/.netrc` with mode `600`; it is not present in the repository,
+Slurm command line, or report.
+
 ## Result
 
 The recorded data is compatible with the OpenPI π0.5 fine-tuning path after conversion from LeRobot v3.0 to the
